@@ -96,7 +96,7 @@ echo "🍺 [20-shell-and-homebrew] Pré-instalando Homebrew em /usr/share/homebr
 rm -rf /usr/share/homebrew
 mkdir -p /usr/share/homebrew/.linuxbrew/{bin,etc,include,lib,opt,sbin,share,var/homebrew/linked,Cellar,Caskroom,Frameworks}
 
-git clone https://github.com/Homebrew/brew /usr/share/homebrew/.linuxbrew/Homebrew
+git clone --depth=1 https://github.com/Homebrew/brew /usr/share/homebrew/.linuxbrew/Homebrew
 ln -sf ../Homebrew/bin/brew /usr/share/homebrew/.linuxbrew/bin/brew
 
 # Pré-baixa o Portable Ruby do Homebrew na imagem para uso imediato no primeiro boot.

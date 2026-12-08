@@ -103,14 +103,14 @@ jobs:
           PRIMARY_IMAGE="${IMAGE_BASE}:${{ env.DEFAULT_TAG }}"
 
           # Push da tag principal rechunked (latest)
-          sudo podman push "${PRIMARY_IMAGE}"
+          sudo podman push --compression-format=zstd:chunked "${PRIMARY_IMAGE}"
 
           # Tag e Push para as tags secundárias (ex: data YYYYMMDD)
           for TAG in ${{ steps.metadata.outputs.tags }}; do
             if [ "$TAG" != "${{ env.DEFAULT_TAG }}" ]; then
               echo "→ Aplicando e enviando tag: ${TAG}"
               sudo podman tag "${PRIMARY_IMAGE}" "${IMAGE_BASE}:${TAG}"
-              sudo podman push "${IMAGE_BASE}:${TAG}"
+              sudo podman push --compression-format=zstd:chunked "${IMAGE_BASE}:${TAG}"
             fi
           done
 
