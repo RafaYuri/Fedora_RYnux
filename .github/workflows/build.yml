@@ -4,7 +4,7 @@ on:
     branches:
       - main
   schedule:
-    - cron: '37 6 * * *'  # Todos os dias às 06:37 UTC
+    - cron: '37 13 * * *'  # Todos os dias às 13:37 UTC
   push:
     branches:
       - main
