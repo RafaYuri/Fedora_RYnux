@@ -181,4 +181,15 @@ WantedBy=multi-user.target
 EOF
 
 systemctl enable rynux-homebrew-init.service
+
+if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+    find /usr/share/oh-my-bash /usr/share/homebrew -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
+    touch -h -d "@${SOURCE_DATE_EPOCH}" \
+        /etc/skel/.bashrc \
+        /etc/skel/.bash_profile \
+        /usr/local/bin/rynux-homebrew-init.sh \
+        /usr/lib/systemd/system/rynux-homebrew-init.service \
+        /etc/systemd/system/multi-user.target.wants/rynux-homebrew-init.service 2>/dev/null || true
+fi
+
 echo "✅ [20-shell-and-homebrew] Oh My Bash e Homebrew configurados com sucesso."

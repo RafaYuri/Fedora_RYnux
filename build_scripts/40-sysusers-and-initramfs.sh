@@ -167,8 +167,22 @@ omit_dracutmodules+=" network network-manager lvm mdraid multipath fips iscsi nf
 install_items+=" /usr/lib/passwd /usr/lib/group /etc/nsswitch.conf /etc/authselect/nsswitch.conf /usr/lib64/libnss_altfiles.so.2 "
 EOF
 
+if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+    touch -h -d "@${SOURCE_DATE_EPOCH}" \
+        /usr/lib/passwd \
+        /usr/lib/group \
+        /etc/passwd \
+        /etc/group \
+        /etc/systemd/zram-generator.conf \
+        /etc/dracut.conf.d/01-lean-initramfs.conf
+fi
+
 echo "📦 [40-sysusers-and-initramfs] Gerando initramfs enxuto com compressão zstd -19..."
 kver="$(rpm -q kernel-core --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort -V | tail -n 1)"
-dracut -vf --compress "zstd -19 -T0" "/usr/lib/modules/${kver}/initramfs.img" "${kver}"
+dracut -vf --reproducible --compress "zstd -19 -T0" "/usr/lib/modules/${kver}/initramfs.img" "${kver}"
+
+if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+    touch -h -d "@${SOURCE_DATE_EPOCH}" "/usr/lib/modules/${kver}/initramfs.img"
+fi
 
 echo "✅ [40-sysusers-and-initramfs] Concluído com sucesso."

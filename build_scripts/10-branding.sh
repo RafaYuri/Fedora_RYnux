@@ -40,11 +40,23 @@ find /usr/share/plasma/ -name "*.js" -exec sed -i -E \
     's/(["'\''"])(fedora-logo-icon|start-here-kde)(["'\''"])/\1fedora_rynux\3/g' {} +
 
 # Atualiza o cache de ícones do hicolor e temas Breeze
+if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+    find /usr/share/icons/hicolor -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
+fi
 gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor
 for theme in /usr/share/icons/breeze*; do
-    [ -d "$theme" ] && gtk-update-icon-cache -q -t -f "$theme" 2>/dev/null || true
+    if [ -d "$theme" ]; then
+        if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+            find "$theme" -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
+        fi
+        gtk-update-icon-cache -q -t -f "$theme" 2>/dev/null || true
+    fi
 done
-touch /usr/share/icons/hicolor
+if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+    touch -h -d "@${SOURCE_DATE_EPOCH}" /usr/share/icons/hicolor
+else
+    touch /usr/share/icons/hicolor
+fi
 
 echo "🏷️ [10-branding] Configurando identidade em /usr/lib/os-release..."
 sed -i 's/NAME="Fedora Linux"/NAME="Fedora RYnux"/' /usr/lib/os-release
@@ -65,6 +77,19 @@ mkdir -p /usr/share/fastfetch /etc/fastfetch /etc/xdg/fastfetch
 cp /tmp/branding/fedora_rynux.txt /usr/share/fastfetch/fedora_rynux.txt
 cp /tmp/branding/fastfetch.jsonc /etc/fastfetch/config.jsonc
 ln -sf /etc/fastfetch/config.jsonc /etc/xdg/fastfetch/config.jsonc
+
+if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+    find /usr/share/icons/hicolor /usr/share/pixmaps /usr/share/fastfetch /etc/fastfetch \
+        -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
+    for theme in /usr/share/icons/breeze*; do
+        [ -d "$theme" ] && find "$theme" -name "icon-theme.cache" -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
+    done
+    find /usr/share/plasma -name "*.js" -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
+    touch -h -d "@${SOURCE_DATE_EPOCH}" \
+        /usr/lib/os-release \
+        /usr/share/plymouth/themes/spinner/watermark.png \
+        /etc/xdg/fastfetch/config.jsonc
+fi
 
 rm -rf /tmp/branding
 echo "✅ [10-branding] Identidade visual aplicada com sucesso."

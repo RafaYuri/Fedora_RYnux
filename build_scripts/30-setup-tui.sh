@@ -30,5 +30,12 @@ Categories=System;Settings;PackageManager;
 Keywords=rynux;setup;flatpak;distrobox;pos-instalacao;
 EOF
 
+if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+    find /usr/share/rynux -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
+    touch -h -d "@${SOURCE_DATE_EPOCH}" \
+        /usr/local/bin/rynux-setup \
+        /usr/share/applications/rynux-setup.desktop
+fi
+
 rm -rf /tmp/setup
 echo "✅ [30-setup-tui] Aplicação TUI 'rynux-setup' instalada com sucesso."
