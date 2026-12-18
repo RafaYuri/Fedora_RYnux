@@ -115,6 +115,9 @@ HOME="/tmp/homebrew-home" \
 HOMEBREW_CACHE="/tmp/homebrew-cache" \
     /usr/share/homebrew/.linuxbrew/bin/brew --version
 
+# Remove logs de reflog do git do Homebrew (variam a cada clone sem afetar brew update)
+rm -rf /usr/share/homebrew/.linuxbrew/Homebrew/.git/logs
+
 # Limpa caches temporários gerados durante o setup do Portable Ruby
 rm -rf /tmp/homebrew-*
 

@@ -142,8 +142,10 @@ RUN export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH}" && \
     touch -h -d "@${SOURCE_DATE_EPOCH}" /usr/lib/systemd/system/bootc-fstab-edit.service.d/reload-daemon.conf
 
 # Isolamento de arquivos voláteis e árvores não-RPM em camadas próprias no rechunk (chunkah),
-# além da limpeza do histórico do libdnf5 (WAL/SHM mudam a cada transação e invalidam camadas).
-RUN for p in \
+# limpeza de caches/histórico voláteis (aux-cache do ldconfig e libdnf5 WAL/SHM) e
+# normalização final de mtimes em /etc, /usr e /var para estabilizar os headers tar do chunkah.
+RUN export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH}" && \
+    for p in \
         /usr/lib/sysimage/rpm-ostree-base-db \
         /etc/pki/ca-trust/extracted/java/cacerts \
         /usr/share/rpm-ostree/treefile.json \
@@ -152,14 +154,24 @@ RUN for p in \
             setfattr -n user.component -v "base-volatil" "$p" || exit 1; \
         fi; \
     done && \
+    for p in \
+        /etc/brlapi.key \
+        /var/cache/ibus/bus/registry \
+        /usr/lib64/vlc/plugins/plugins.dat \
+        /etc/sgml; do \
+        if [ -e "$p" ] && [ ! -L "$p" ]; then \
+            setfattr -n user.component -v "volatile-caches" "$p" || exit 1; \
+        fi; \
+    done && \
     if [ -d /usr/share/homebrew ] && [ ! -L /usr/share/homebrew ]; then \
         setfattr -n user.component -v "homebrew" /usr/share/homebrew || exit 1; \
     fi && \
     if [ -d /usr/share/oh-my-bash ] && [ ! -L /usr/share/oh-my-bash ]; then \
         setfattr -n user.component -v "oh-my-bash" /usr/share/oh-my-bash || exit 1; \
     fi && \
-    rm -f /usr/lib/sysimage/libdnf5/transaction_history.sqlite* && \
-    rm -rf /var/cache/dnf /var/lib/dnf /var/log/* /tmp/* /var/tmp/*
+    rm -f /var/cache/ldconfig/aux-cache /usr/lib/sysimage/libdnf5/transaction_history.sqlite* && \
+    rm -rf /var/cache/dnf /var/lib/dnf /var/log/* /tmp/* /var/tmp/* && \
+    find /etc /usr /var -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
 
 # LINTING: Verifica integridade da imagem para bootc/OSTree
 RUN bootc container lint
